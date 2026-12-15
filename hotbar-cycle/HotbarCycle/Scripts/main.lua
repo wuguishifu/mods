@@ -12,7 +12,7 @@
 
 local UEHelpers = require("UEHelpers")
 
-local VERSION = "2.1.0"
+local VERSION = "2.1.1"
 local TAG = "[HotbarCycle] "
 local PLAYER_CLASS_PATH = "/Script/Maine.SurvivalPlayerCharacter"
 local TAPS_ENV = "HOTBARCYCLE_TAPS"

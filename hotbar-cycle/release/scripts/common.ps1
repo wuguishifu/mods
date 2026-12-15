@@ -1,6 +1,7 @@
 # Shared helpers for install.ps1 / uninstall.ps1.
 
 $ErrorActionPreference = 'Stop'
+# Always use -LiteralPath: with -Path, a folder name like "HotbarCycle [1]" is a wildcard that matches nothing.
 $GameExe = 'Maine-Win64-Shipping.exe'
 $ManifestName = 'HotbarCycle-installed.txt'
 
@@ -17,8 +18,8 @@ function Find-GroundedWin64 {
     if ($steam) {
         $libraries.Add($steam)
         $vdf = Join-Path $steam 'steamapps\libraryfolders.vdf'
-        if (Test-Path $vdf) {
-            foreach ($m in (Select-String -Path $vdf -Pattern '"path"\s+"([^"]+)"')) {
+        if (Test-Path -LiteralPath $vdf) {
+            foreach ($m in (Select-String -LiteralPath $vdf -Pattern '"path"\s+"([^"]+)"')) {
                 $libraries.Add(($m.Matches[0].Groups[1].Value -replace '\\\\', '\'))
             }
         }
@@ -28,7 +29,7 @@ function Find-GroundedWin64 {
 
     foreach ($lib in $libraries) {
         $win64 = Join-Path $lib 'steamapps\common\Grounded\Maine\Binaries\Win64'
-        if (Test-Path (Join-Path $win64 $GameExe)) { return (Resolve-Path $win64).Path }
+        if (Test-Path -LiteralPath (Join-Path $win64 $GameExe)) { return (Resolve-Path -LiteralPath $win64).Path }
     }
     return $null
 }
@@ -44,7 +45,7 @@ function Select-GroundedWin64 {
     foreach ($candidate in @($dialog.SelectedPath,
                              (Join-Path $dialog.SelectedPath 'Maine\Binaries\Win64'),
                              (Join-Path $dialog.SelectedPath 'Binaries\Win64'))) {
-        if (Test-Path (Join-Path $candidate $GameExe)) { return (Resolve-Path $candidate).Path }
+        if (Test-Path -LiteralPath (Join-Path $candidate $GameExe)) { return (Resolve-Path -LiteralPath $candidate).Path }
     }
     return $null
 }
@@ -70,7 +71,7 @@ function Wait-GameClosed {
 
 function Test-CanWrite($dir) {
     $probe = Join-Path $dir ('hotbarcycle-write-test-' + [guid]::NewGuid().ToString('N'))
-    try { Set-Content -Path $probe -Value '' -ErrorAction Stop; Remove-Item $probe -Force; return $true }
+    try { Set-Content -LiteralPath $probe -Value '' -ErrorAction Stop; Remove-Item -LiteralPath $probe -Force; return $true }
     catch { return $false }
 }
 
@@ -90,9 +91,21 @@ function Invoke-ElevatedIfNeeded($scriptPath, $win64) {
     return $true
 }
 
+# Copies one file and throws unless the copy really exists with the same size.
+function Copy-Checked($source, $destination) {
+    if (-not (Test-Path -LiteralPath $source)) {
+        throw "missing from the download: $source. Extract the whole zip again and retry."
+    }
+    Copy-Item -LiteralPath $source -Destination $destination -Force
+    $copy = Get-Item -LiteralPath $destination -Force -ErrorAction SilentlyContinue
+    if (-not $copy -or $copy.Length -ne (Get-Item -LiteralPath $source -Force).Length) {
+        throw "could not copy $destination (antivirus may have blocked it)."
+    }
+}
+
 # True if the file is HotbarCycle's xinput1_3.dll (it contains this marker string).
 function Test-OurXInput($path) {
-    if (-not (Test-Path $path)) { return $false }
+    if (-not (Test-Path -LiteralPath $path)) { return $false }
     $text = [System.Text.Encoding]::ASCII.GetString([System.IO.File]::ReadAllBytes($path))
     return $text.Contains('HOTBARCYCLE_TAPS')
 }
@@ -100,8 +113,8 @@ function Test-OurXInput($path) {
 function Read-Manifest($win64) {
     $path = Join-Path $win64 $ManifestName
     $result = @{}
-    if (Test-Path $path) {
-        foreach ($line in Get-Content $path) {
+    if (Test-Path -LiteralPath $path) {
+        foreach ($line in Get-Content -LiteralPath $path) {
             if ($line -match '^\s*([^=#]+?)\s*=\s*(.*)$') { $result[$Matches[1]] = $Matches[2] }
         }
     }
