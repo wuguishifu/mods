@@ -20,7 +20,7 @@ function Uninstall-HotbarCycle {
     $modDir = Join-Path $Win64 'ue4ss\Mods\HotbarCycle'
     $xinput = Join-Path $Win64 'xinput1_3.dll'
     $ourXInput = Test-OurXInput $xinput
-    if (-not (Test-Path $manifestPath) -and -not (Test-Path $modDir) -and -not $ourXInput) {
+    if (-not (Test-Path -LiteralPath $manifestPath) -and -not (Test-Path -LiteralPath $modDir) -and -not $ourXInput) {
         Write-Ok 'HotbarCycle is not installed. Nothing to do.'
         return 0
     }
@@ -31,26 +31,26 @@ function Uninstall-HotbarCycle {
     $manifest = Read-Manifest $Win64
 
     Write-Step 'Removing HotbarCycle...'
-    if ($ourXInput) { Remove-Item $xinput -Force }
-    Remove-Item "$xinput.old" -Force -ErrorAction SilentlyContinue
-    if (Test-Path $modDir) { Remove-Item $modDir -Recurse -Force }
+    if ($ourXInput) { Remove-Item -LiteralPath $xinput -Force }
+    Remove-Item -LiteralPath "$xinput.old" -Force -ErrorAction SilentlyContinue
+    if (Test-Path -LiteralPath $modDir) { Remove-Item -LiteralPath $modDir -Recurse -Force }
 
     if ($manifest['ue4ss'] -eq 'installed') {
         $modsDir = Join-Path $Win64 'ue4ss\Mods'
         $others = @()
-        if (Test-Path $modsDir) {
-            $others = @(Get-ChildItem $modsDir -Directory | Where-Object { $StockUe4ssMods -notcontains $_.Name })
+        if (Test-Path -LiteralPath $modsDir) {
+            $others = @(Get-ChildItem -LiteralPath $modsDir -Directory | Where-Object { $StockUe4ssMods -notcontains $_.Name })
         }
         if ($others.Count -gt 0) {
             Write-Warn "Keeping UE4SS because other mods use it: $(($others | ForEach-Object Name) -join ', ')"
         } else {
             Write-Step 'Removing UE4SS (installed together with HotbarCycle)...'
-            Remove-Item (Join-Path $Win64 'dwmapi.dll') -Force -ErrorAction SilentlyContinue
-            Remove-Item (Join-Path $Win64 'ue4ss') -Recurse -Force -ErrorAction SilentlyContinue
+            Remove-Item -LiteralPath (Join-Path $Win64 'dwmapi.dll') -Force -ErrorAction SilentlyContinue
+            Remove-Item -LiteralPath (Join-Path $Win64 'ue4ss') -Recurse -Force -ErrorAction SilentlyContinue
         }
     }
 
-    Remove-Item $manifestPath -Force -ErrorAction SilentlyContinue
+    Remove-Item -LiteralPath $manifestPath -Force -ErrorAction SilentlyContinue
 
     Write-Host ''
     Write-Ok 'Done! Grounded is back to normal controls.'
