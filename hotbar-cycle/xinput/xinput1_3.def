@@ -1,0 +1,13 @@
+LIBRARY xinput1_3
+EXPORTS
+    XInputGetState                  = HC_XInputGetState                  @2
+    XInputSetState                  = HC_XInputSetState                  @3
+    XInputGetCapabilities           = HC_XInputGetCapabilities           @4
+    XInputEnable                    = HC_XInputEnable                    @5
+    XInputGetDSoundAudioDeviceGuids = HC_XInputGetDSoundAudioDeviceGuids @6
+    XInputGetBatteryInformation     = HC_XInputGetBatteryInformation     @7
+    XInputGetKeystroke              = HC_XInputGetKeystroke              @8
+    HC_XInputGetStateEx                                                  @100 NONAME
+    HC_XInputWaitForGuideButton                                          @101 NONAME
+    HC_XInputCancelGuideButtonWait                                       @102 NONAME
+    HC_XInputPowerOffController                                          @103 NONAME
